@@ -9,10 +9,10 @@
     @csrf
     <label class="block border-2 border-dashed border-[rgba(0,170,255,0.25)] rounded-2xl p-14 text-center cursor-pointer hover:border-[rgba(0,170,255,0.5)] transition">
         <x-icon.upload class="w-12 h-12 text-[#1e3050] mx-auto mb-4" />
-        <p class="text-white font-bold text-lg mb-1">Choose your CSV file</p>
-        <p class="text-[#4a6a90] text-sm mb-4" id="fname">.csv up to 10 MB</p>
+        <p class="text-white font-bold text-lg mb-1">Choose your CSV or XML file</p>
+        <p class="text-[#4a6a90] text-sm mb-4" id="fname">.csv or .xml up to 10 MB</p>
         <span class="btn-primary pointer-events-none">Browse</span>
-        <input type="file" name="csv" accept=".csv,text/csv,text/plain" required class="hidden" onchange="document.getElementById('fname').textContent = this.files[0].name">
+        <input type="file" name="csv" accept=".csv,.xml,text/csv,text/plain,text/xml,application/xml" required class="hidden" onchange="document.getElementById('fname').textContent = this.files[0].name">
     </label>
     <button class="btn-primary mt-5">Upload &amp; map columns →</button>
     <div class="mt-6 p-4 bg-[#080c18] rounded-xl border border-[rgba(0,170,255,0.1)] text-xs text-[#4a6a90] space-y-1">

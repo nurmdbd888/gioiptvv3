@@ -39,10 +39,10 @@ class ImportController extends Controller
 
     public function upload(Request $request)
     {
-        $request->validate(['csv' => ['required', 'file', 'mimes:csv,txt', 'max:10240']]);
+        $request->validate(['csv' => ['required', 'file', 'mimes:csv,txt,xml', 'max:10240']]);
 
         $path = $request->file('csv')->store('imports');
-        [$headers, $rows] = $this->readCsv(Storage::path($path), 5);
+        [$headers, $rows] = $this->readImport(Storage::path($path), 5);
 
         if (! $headers) {
             return back()->withErrors(['csv' => 'Could not read any columns from this file.']);
@@ -52,7 +52,7 @@ class ImportController extends Controller
             'path' => $path,
             'headers' => $headers,
             'preview' => $rows,
-            'total' => count($this->readCsv(Storage::path($path))[1]),
+            'total' => count($this->readImport(Storage::path($path))[1]),
             'fields' => self::FIELDS,
             'auto' => $this->autoMap($headers),
             'plans' => Plan::where('type', '!=', 'TRIAL')->orderBy('type')->orderBy('duration_months')->get(),
@@ -69,7 +69,7 @@ class ImportController extends Controller
         abort_unless(str_starts_with($data['path'], 'imports/') && Storage::exists($data['path']), 404);
 
         $plan = Plan::findOrFail($data['plan_id']);
-        [$headers, $rows] = $this->readCsv(Storage::path($data['path']));
+        [$headers, $rows] = $this->readImport(Storage::path($data['path']));
         $map = $data['map'];
 
         $get = function (array $row, string $field) use ($map, $headers) {
@@ -118,7 +118,7 @@ class ImportController extends Controller
                     'xtream_host' => $get($row, 'xtream_host') ?: null,
                     'xtream_username' => $get($row, 'xtream_username') ?: null,
                     'xtream_password' => $get($row, 'xtream_password') ?: null,
-                    'imported_from' => 'csv',
+                    'imported_from' => $this->isXml($data['path']) ? 'xml' : 'csv',
                 ]);
                 $imported++;
             } catch (\Throwable $e) {
@@ -151,6 +151,70 @@ class ImportController extends Controller
         }
         fclose($h);
         return [$headers, $rows];
+    }
+
+    private function readImport(string $file, ?int $limit = null): array
+    {
+        return $this->isXml($file) ? $this->readXml($file, $limit) : $this->readCsv($file, $limit);
+    }
+
+    private function isXml(string $file): bool
+    {
+        return strtolower(pathinfo($file, PATHINFO_EXTENSION)) === 'xml';
+    }
+
+    private function readXml(string $file, ?int $limit = null): array
+    {
+        $xml = simplexml_load_file($file, 'SimpleXMLElement', LIBXML_NONET | LIBXML_NOCDATA);
+        if (! $xml) {
+            return [[], []];
+        }
+
+        $items = [];
+        foreach ($xml->children() as $child) {
+            $items[] = $this->flattenXml($child);
+        }
+        if (! $items && $xml->count()) {
+            $items[] = $this->flattenXml($xml);
+        }
+        if (! $items) {
+            return [[], []];
+        }
+
+        $headers = [];
+        foreach ($items as $item) {
+            foreach (array_keys($item) as $header) {
+                if (! in_array($header, $headers, true)) {
+                    $headers[] = $header;
+                }
+            }
+        }
+
+        $rows = [];
+        foreach ($items as $item) {
+            $rows[] = array_map(fn (string $header) => $item[$header] ?? '', $headers);
+            if ($limit && count($rows) >= $limit) {
+                break;
+            }
+        }
+        return [$headers, $rows];
+    }
+
+    private function flattenXml(\SimpleXMLElement $node, string $prefix = ''): array
+    {
+        $values = [];
+        foreach ($node->children() as $child) {
+            $key = $prefix ? $prefix . '_' . $child->getName() : $child->getName();
+            if ($child->children()->count()) {
+                $values += $this->flattenXml($child, $key);
+            } else {
+                $values[$key] = trim((string) $child);
+            }
+        }
+        if (! $values && trim((string) $node) !== '') {
+            $values[$prefix ?: $node->getName()] = trim((string) $node);
+        }
+        return $values;
     }
 
     private function autoMap(array $headers): array

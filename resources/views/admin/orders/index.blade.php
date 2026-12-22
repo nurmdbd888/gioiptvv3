@@ -40,7 +40,7 @@
             <tbody>
             @forelse($orders as $o)
                 @php $tone = ['red' => 'text-red-400', 'orange' => 'text-orange-400 font-bold', 'amber' => 'text-amber-400', 'green' => 'text-green-400', 'gray' => 'text-slate-400'][$o->getTone()]; @endphp
-                <tr class="border-b border-white/[0.03] hover:bg-white/[0.02]">
+                <tr class="border-b border-white/[0.03] hover:bg-white/[0.02]" x-data="{ credentialsOpen: false }" x-on:keydown.escape.window="credentialsOpen = false">
                     <td class="td"><input type="checkbox" class="order-select" name="order_ids[]" value="{{ $o->id }}" form="bulk-order-form"></td>
                     <td class="td font-mono text-xs text-[#30d0ff]">{{ $o->order_ref }}</td>
                     <td class="td"><p class="text-white text-xs font-medium">{{ $o->user->name }}</p><p class="text-[#2a4060] text-xs">{{ $o->user->email }}</p></td>
@@ -51,10 +51,10 @@
                     <td class="td">
                         @if($o->credentials_sent)<span class="text-xs text-green-400">✓ Sent</span>
                         @else
-                            <form method="POST" action="{{ route('admin.orders.send', $o) }}">@csrf<button class="text-xs text-[#30d0ff] hover:underline inline-flex items-center gap-1"><x-icon.send class="w-3 h-3" />Send</button></form>
+                            <button type="button" class="btn-outline !px-2.5 !py-1.5 !text-xs !rounded-lg inline-flex items-center gap-1" x-on:click="credentialsOpen = true" aria-haspopup="dialog" :aria-expanded="credentialsOpen.toString()"><x-icon.send class="w-3 h-3" />Send</button>
                         @endif
                     </td>
-                    <td class="td"><a href="{{ route('admin.orders.show', $o) }}" class="btn-ghost !px-3 !py-2 !text-xs !rounded-lg whitespace-nowrap"><x-icon.pencil class="w-3.5 h-3.5" /> Edit</a></td>
+                    <td class="td"><a href="{{ route('admin.orders.show', $o) }}" class="btn-ghost !px-3 !py-2 !text-xs !rounded-lg whitespace-nowrap"><x-icon.pencil class="w-3.5 h-3.5" /> Edit</a><div x-show="credentialsOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 credential-modal-backdrop" role="dialog" aria-modal="true" x-on:click.self="credentialsOpen = false"><div class="card-dark w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 shadow-2xl" x-transition><div class="flex items-start justify-between gap-4 mb-5"><div><h2 class="text-xl font-black text-white">Send stream credentials</h2><p class="text-[#4a6a90] text-sm mt-1">Save and email credentials to {{ $o->user->email }}.</p></div><button type="button" class="btn-ghost !p-2" x-on:click="credentialsOpen = false" aria-label="Close credential editor"><x-icon.x class="w-4 h-4" /></button></div><form method="POST" action="{{ route('admin.orders.send', $o) }}" class="space-y-5">@csrf @php $order = $o; @endphp @include('admin.orders._credentials-fields')<div class="flex flex-col-reverse sm:flex-row gap-3 sm:justify-end pt-2 border-t border-white/5"><button type="button" class="btn-ghost" x-on:click="credentialsOpen = false">Cancel</button><button type="submit" class="btn-primary"><x-icon.send class="w-4 h-4" /> Save &amp; send credentials</button></div></form></div></div></td>
                 </tr>
             @empty
                 <tr><td colspan="9" class="td text-center text-[#4a6a90] py-10">No orders found.</td></tr>
