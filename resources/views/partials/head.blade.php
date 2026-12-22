@@ -29,4 +29,5 @@
     })();
 </script>
 <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ file_exists(public_path('css/app.css')) ? filemtime(public_path('css/app.css')) : 1 }}">
+<link rel="stylesheet" href="{{ asset('css/theme.css') }}?v={{ file_exists(public_path('css/theme.css')) ? filemtime(public_path('css/theme.css')) : 1 }}">
 <script defer src="{{ asset('js/alpine.min.js') }}"></script>
