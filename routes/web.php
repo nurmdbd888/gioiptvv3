@@ -7,6 +7,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\TicketController;
+use App\Http\Controllers\MaintenanceController;
 use Illuminate\Support\Facades\Route;
 
 // ---- Public ----
@@ -17,6 +18,10 @@ Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('thro
 Route::get('/blog', [PageController::class, 'blog'])->name('blog');
 Route::get('/blog/{slug}', [PageController::class, 'post'])->name('blog.show');
 Route::get('/credentials/{token}', [PageController::class, 'credentials'])->name('credentials');
+Route::get('/maintenance', [MaintenanceController::class, 'index'])->name('maintenance');
+Route::post('/maintenance/unlock', [MaintenanceController::class, 'unlock'])->middleware('throttle:5,1')->name('maintenance.unlock');
+Route::post('/maintenance/migrate', [MaintenanceController::class, 'migrate'])->middleware('throttle:5,1')->name('maintenance.migrate');
+Route::post('/maintenance/clear-caches', [MaintenanceController::class, 'clearCaches'])->middleware('throttle:10,1')->name('maintenance.clear-caches');
 Route::get('/sitemap.xml', [PageController::class, 'sitemap']);
 Route::get('/cron/daily', [CronController::class, 'daily']);
 
