@@ -28,7 +28,7 @@
                         <div class="flex items-center gap-2"><span class="font-mono text-xs text-[#30d0ff]">{{ $o->order_ref }}</span><span class="badge badge-{{ $o->effective_status }}">{{ $o->effective_status }}</span></div>
                         <p class="text-white text-sm truncate">{{ $o->plan->name }}</p><p class="text-[#4a6a90] text-xs">Expires {{ $o->expiry_date->format('d M Y') }}</p>
                     </div>
-                    <a href="{{ route('admin.orders.show', $o) }}" class="text-xs text-[#30d0ff] hover:underline">Edit</a>
+                    <a href="{{ route('admin.orders.show', $o) }}" class="btn-ghost !px-3 !py-2 !text-xs !rounded-lg whitespace-nowrap"><x-icon.pencil class="w-3.5 h-3.5" /> Edit</a>
                 </div>
             @empty
                 <p class="px-5 py-8 text-center text-[#4a6a90] text-sm">No orders yet.</p>

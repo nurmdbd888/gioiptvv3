@@ -54,7 +54,7 @@
                             <form method="POST" action="{{ route('admin.orders.send', $o) }}">@csrf<button class="text-xs text-[#30d0ff] hover:underline inline-flex items-center gap-1"><x-icon.send class="w-3 h-3" />Send</button></form>
                         @endif
                     </td>
-                    <td class="td"><a href="{{ route('admin.orders.show', $o) }}" class="text-xs text-[#30d0ff] hover:underline">Edit</a></td>
+                    <td class="td"><a href="{{ route('admin.orders.show', $o) }}" class="btn-ghost !px-3 !py-2 !text-xs !rounded-lg whitespace-nowrap"><x-icon.pencil class="w-3.5 h-3.5" /> Edit</a></td>
                 </tr>
             @empty
                 <tr><td colspan="9" class="td text-center text-[#4a6a90] py-10">No orders found.</td></tr>

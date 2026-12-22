@@ -110,7 +110,7 @@
                     <td class="td text-xs {{ $o->payment_status === 'paid' ? 'text-green-400' : 'text-amber-400' }}">{{ ucfirst($o->payment_status) }}</td>
                     <td class="td text-xs text-[#4a6a90]">{{ $o->expiry_date->format('d M Y') }}</td>
                     <td class="td text-xs {{ $o->credentials_sent ? 'text-green-400' : 'text-[#2a4060]' }}">{{ $o->credentials_sent ? '✓ Sent' : '—' }}</td>
-                    <td class="td"><a href="{{ route('admin.orders.show', $o) }}" class="text-xs text-[#30d0ff] hover:underline">Edit</a></td>
+                    <td class="td"><a href="{{ route('admin.orders.show', $o) }}" class="btn-ghost !px-3 !py-2 !text-xs !rounded-lg whitespace-nowrap"><x-icon.pencil class="w-3.5 h-3.5" /> Edit</a></td>
                 </tr>
             @empty
                 <tr><td colspan="8" class="td text-center text-[#4a6a90] py-8">No orders yet.</td></tr>
