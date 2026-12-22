@@ -22,7 +22,7 @@
         <div class="card-dark p-6">
             <h3 class="text-white font-bold mb-4">Order details</h3>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <div><label class="label-dark">Status</label><select name="status" class="input-dark">@foreach(['pending','active','trial','expired','suspended','cancelled'] as $s)<option value="{{ $s }}" @selected(old('status', $order->status) === $s)>{{ ucfirst($s) }}</option>@endforeach</select></div>
+                <div><label class="label-dark">Status</label><select name="status" class="input-dark">@foreach(['pending','active','trial','expired','suspended','cancelled','completed'] as $s)<option value="{{ $s }}" @selected(old('status', $order->status) === $s)>{{ ucfirst($s) }}</option>@endforeach</select></div>
                 <div><label class="label-dark">Price ($)</label><input name="price" type="number" step="0.01" min="0" value="{{ old('price', $order->price) }}" class="input-dark"></div>
                 <div><label class="label-dark">Devices</label><select name="devices" class="input-dark">@for($i = 1; $i <= 4; $i++)<option value="{{ $i }}" @selected(old('devices', $order->devices) == $i)>{{ $i }}</option>@endfor</select></div>
                 <div><label class="label-dark">Expiry date</label><input name="expiry_date" type="date" value="{{ old('expiry_date', $order->expiry_date->format('Y-m-d')) }}" class="input-dark"></div>

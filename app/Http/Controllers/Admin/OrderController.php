@@ -39,7 +39,7 @@ class OrderController extends Controller
         $data = $request->validate([
             'order_ids' => ['required', 'array', 'min:1'],
             'order_ids.*' => ['integer', 'exists:orders,id'],
-            'status' => ['required', 'in:pending,active,trial,expired,suspended,cancelled'],
+            'status' => ['required', 'in:pending,active,trial,expired,suspended,cancelled,completed'],
         ]);
 
         $updated = Order::whereIn('id', $data['order_ids'])->update(['status' => $data['status']]);
@@ -114,7 +114,7 @@ class OrderController extends Controller
     public function update(Request $request, Order $order)
     {
         $data = $request->validate([
-            'status' => ['required', 'in:pending,active,trial,expired,suspended,cancelled'],
+            'status' => ['required', 'in:pending,active,trial,expired,suspended,cancelled,completed'],
             'price' => ['required', 'numeric', 'min:0'],
             'devices' => ['required', 'integer', 'between:1,4'],
             'expiry_date' => ['required', 'date'],
@@ -179,14 +179,22 @@ class OrderController extends Controller
     public function sendCredentials(Request $request, Order $order)
     {
         $data = $request->validate($this->credentialRules());
-        $credentialValues = collect($this->credentialData($data))->filter(fn ($value) => filled($value));
+        $credentialData = $this->credentialData($data);
+        $credentialValues = collect($credentialData)->filter(fn ($value) => filled($value));
 
-        if ($credentialValues->isEmpty()) {
+        $existingCredentials = collect($this->credentialData($order->only(array_keys($credentialData))))->filter(fn ($value) => filled($value));
+        if ($credentialValues->isEmpty() && $existingCredentials->isEmpty()) {
             return back()->with('error', 'Add at least one stream credential before sending.');
         }
 
-        $order->update($this->credentialData($data));
+        if ($credentialValues->isNotEmpty()) {
+            $order->update($credentialData);
+        }
         $ok = Notifier::credentials($order);
+        if ($ok) {
+            $order->update(['status' => 'completed']);
+        }
+
         return back()->with($ok ? 'status' : 'error', $ok
             ? 'Credentials saved and emailed to ' . $order->user->email
             : 'Email failed. Check ZeptoMail token / from address in Settings > Email, and storage/logs/laravel.log.');

@@ -11,7 +11,7 @@
     <input name="search" value="{{ request('search') }}" placeholder="Search ref, name, email…" class="input-dark !w-64 !py-2">
     <select name="status" class="input-dark !w-auto !py-2" onchange="this.form.submit()">
         <option value="">All statuses</option>
-        @foreach(['pending','active','trial','expired','suspended','cancelled'] as $s)<option value="{{ $s }}" @selected(request('status') === $s)>{{ ucfirst($s) }}</option>@endforeach
+        @foreach(['pending','active','trial','expired','suspended','cancelled','completed'] as $s)<option value="{{ $s }}" @selected(request('status') === $s)>{{ ucfirst($s) }}</option>@endforeach
     </select>
     <select name="payment_status" class="input-dark !w-auto !py-2" onchange="this.form.submit()">
         <option value="">All payments</option>
@@ -28,7 +28,7 @@
 <form id="bulk-order-form" method="POST" action="{{ route('admin.orders.bulk-update') }}" class="card-dark p-3 mb-5 flex flex-wrap items-center gap-3">
     @csrf
     <span class="text-[#8ab4d4] text-sm font-semibold">Bulk action</span>
-    <select name="status" class="input-dark !w-auto !py-2"><option value="">Choose status…</option>@foreach(['pending','active','trial','suspended','cancelled'] as $s)<option value="{{ $s }}">Set {{ ucfirst($s) }}</option>@endforeach</select>
+    <select name="status" class="input-dark !w-auto !py-2"><option value="">Choose status…</option>@foreach(['pending','active','trial','suspended','cancelled','completed'] as $s)<option value="{{ $s }}">Set {{ ucfirst($s) }}</option>@endforeach</select>
     <button class="btn-outline !py-2" onclick="return confirm('Apply this status to all selected orders?')">Apply to selected</button>
     <span class="text-[#4a6a90] text-xs">Select orders using the checkboxes below.</span>
 </form>
