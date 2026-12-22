@@ -176,11 +176,19 @@ class OrderController extends Controller
         return back()->with('status', "Renewed +{$data['months']} month(s). New expiry: " . $new->format('d M Y'));
     }
 
-    public function sendCredentials(Order $order)
+    public function sendCredentials(Request $request, Order $order)
     {
+        $data = $request->validate($this->credentialRules());
+        $credentialValues = collect($this->credentialData($data))->filter(fn ($value) => filled($value));
+
+        if ($credentialValues->isEmpty()) {
+            return back()->with('error', 'Add at least one stream credential before sending.');
+        }
+
+        $order->update($this->credentialData($data));
         $ok = Notifier::credentials($order);
         return back()->with($ok ? 'status' : 'error', $ok
-            ? 'Credentials emailed to ' . $order->user->email
+            ? 'Credentials saved and emailed to ' . $order->user->email
             : 'Email failed. Check ZeptoMail token / from address in Settings > Email, and storage/logs/laravel.log.');
     }
 

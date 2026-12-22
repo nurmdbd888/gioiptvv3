@@ -2,7 +2,7 @@
 @section('title', $order->order_ref)
 
 @section('content')
-<div x-data="{ copied: false, copy(t) { navigator.clipboard.writeText(t); this.copied = true; setTimeout(() => this.copied = false, 1800); } }">
+<div x-data="{ copied: false, credentialsOpen: false, copy(t) { navigator.clipboard.writeText(t); this.copied = true; setTimeout(() => this.copied = false, 1800); } }" x-on:keydown.escape.window="credentialsOpen = false">
 <div class="flex items-center justify-between flex-wrap gap-3 mb-6">
     <div class="flex items-center gap-3">
         <a href="{{ route('admin.orders.index') }}" class="text-[#4a6a90] hover:text-white"><x-icon.arrow-left class="w-5 h-5" /></a>
@@ -31,10 +31,6 @@
                 <div class="sm:col-span-2"><label class="label-dark">Payment reference</label><input name="payment_reference" value="{{ old('payment_reference', $order->payment_reference) }}" class="input-dark" placeholder="Transaction ID or note"></div>
             </div>
         </div>
-        <div class="card-dark p-6">
-            <h3 class="text-white font-bold mb-4">Stream credentials</h3>
-            @include('admin.orders._credentials-fields')
-        </div>
         <button class="btn-primary">Save changes</button>
     </form>
     @if($order->status === 'pending' && $order->payment_status !== 'paid')
@@ -55,10 +51,8 @@
         <div class="card-dark p-5">
             <h3 class="text-white font-bold text-sm mb-3">Email credentials</h3>
             @if($order->credentials_sent)<p class="text-green-400 text-xs mb-3">✓ Last sent {{ optional($order->credentials_sent_at)->format('d M Y H:i') }}</p>@endif
-            <p class="text-[#4a6a90] text-xs mb-3">Save your changes first, then send.</p>
-            <form method="POST" action="{{ route('admin.orders.send', $order) }}">@csrf
-                <button class="btn-primary w-full !py-2.5"><x-icon.send class="w-4 h-4" /> {{ $order->credentials_sent ? 'Resend credentials' : 'Send credentials' }}</button>
-            </form>
+            <p class="text-[#4a6a90] text-xs mb-3">Add or update the streaming details, then send them in one step.</p>
+            <button type="button" class="btn-primary w-full !py-2.5" x-on:click="credentialsOpen = true" aria-haspopup="dialog" :aria-expanded="credentialsOpen.toString()"><x-icon.send class="w-4 h-4" /> {{ $order->credentials_sent ? 'Resend credentials' : 'Send credentials' }}</button>
         </div>
 
         <div class="card-dark p-5">
@@ -91,6 +85,26 @@
                 <a href="{{ url('/credentials/' . $order->share_token) }}" target="_blank" class="btn-ghost !py-2 !px-3 !text-xs"><x-icon.external-link class="w-3.5 h-3.5" /> Preview</a>
             </div>
         </div>
+    </div>
+</div>
+
+<div x-show="credentialsOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 credential-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="credential-modal-title" x-on:click.self="credentialsOpen = false">
+    <div class="card-dark w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 shadow-2xl" x-transition>
+        <div class="flex items-start justify-between gap-4 mb-5">
+            <div>
+                <h2 id="credential-modal-title" class="text-xl font-black text-white">Send stream credentials</h2>
+                <p class="text-[#4a6a90] text-sm mt-1">These details will be saved to the order and emailed to {{ $order->user->email }}.</p>
+            </div>
+            <button type="button" class="btn-ghost !p-2" x-on:click="credentialsOpen = false" aria-label="Close credential editor"><x-icon.x class="w-4 h-4" /></button>
+        </div>
+        <form method="POST" action="{{ route('admin.orders.send', $order) }}" class="space-y-5">
+            @csrf
+            @include('admin.orders._credentials-fields')
+            <div class="flex flex-col-reverse sm:flex-row gap-3 sm:justify-end pt-2 border-t border-white/5">
+                <button type="button" class="btn-ghost" x-on:click="credentialsOpen = false">Cancel</button>
+                <button type="submit" class="btn-primary"><x-icon.send class="w-4 h-4" /> Save &amp; send credentials</button>
+            </div>
+        </form>
     </div>
 </div>
 </div>
