@@ -58,7 +58,7 @@ class BlogController extends Controller
         }
 
         $imported = $duplicates = $skipped = $failed = 0;
-        $errors = [];
+        $importErrors = [];
 
         foreach ($items as $item) {
             try {
@@ -129,13 +129,13 @@ class BlogController extends Controller
                 $imported++;
             } catch (\Throwable $e) {
                 $failed++;
-                if (count($errors) < 5) {
-                    $errors[] = $title ?? 'Unknown post';
+                if (count($importErrors) < 5) {
+                    $importErrors[] = $title ?? 'Unknown post';
                 }
             }
         }
 
-        return view('admin.blog.import-result', compact('imported', 'duplicates', 'skipped', 'failed', 'errors'));
+        return view('admin.blog.import-result', compact('imported', 'duplicates', 'skipped', 'failed', 'importErrors'));
     }
 
     public function store(Request $request)
