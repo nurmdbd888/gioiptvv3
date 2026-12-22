@@ -1,9 +1,7 @@
 ---
 deployment:
   tasks:
-    # cPanel normally creates this subdomain folder under the account home directory.
-    # Change only this path if your cPanel document root is different.
-    - export DEPLOYPATH=$HOME/gioiptv/
+    - export DEPLOYPATH=/home/gioiptvc/gioiptv/
     - /bin/mkdir -p $DEPLOYPATH
     - /bin/cp -R app $DEPLOYPATH
     - /bin/cp -R bootstrap $DEPLOYPATH
