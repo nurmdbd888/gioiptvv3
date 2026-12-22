@@ -24,9 +24,12 @@ if (is_file($envPath)) {
         $env = $replace($env, 'APP_KEY', 'base64:' . base64_encode(random_bytes(32)));
     }
 
-    if (! preg_match('/^MAINTENANCE_TOKEN=.{20,}$/m', $env)) {
+    if (! preg_match('/^MAINTENANCE_TOKEN=(?!change-this|change-me).{20,}$/m', $env)) {
         $env = $replace($env, 'MAINTENANCE_TOKEN', bin2hex(random_bytes(24)));
     }
+
+    $env = $replace($env, 'APP_ENV', 'production');
+    $env = $replace($env, 'APP_DEBUG', 'false');
 
     file_put_contents($envPath, $env, LOCK_EX);
     @chmod($envPath, 0600);
