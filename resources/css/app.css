@@ -1,0 +1,84 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-[#080c18] text-[#c0d8f0] antialiased font-sans; }
+  details > summary { list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
+  [x-cloak] { display: none !important; }
+}
+
+/* Shared appearance system. Dark mode is the default; light mode is opt-in. */
+@layer components {
+  .theme-toggle { @apply inline-flex items-center gap-2 rounded-full px-2 py-1.5 text-xs font-semibold transition; color: #8ab4d4; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); }
+  .theme-toggle:hover { color: #fff; border-color: rgba(48,208,255,.5); background: rgba(0,170,255,.1); }
+  .theme-toggle-track { @apply inline-flex items-center rounded-full p-0.5; width: 28px; height: 16px; background: #172a45; }
+  .theme-toggle-thumb { @apply flex items-center justify-center rounded-full text-[9px] leading-none; width: 12px; height: 12px; background: linear-gradient(135deg,#0044ff,#00aaff); color: #fff; transition: transform .2s ease; }
+  html[data-theme="light"] .theme-toggle { color: #315474; background: rgba(15,45,75,.06); border-color: rgba(15,75,125,.16); }
+  html[data-theme="light"] .theme-toggle:hover { color: #063a78; background: rgba(0,122,255,.1); }
+  html[data-theme="light"] .theme-toggle-thumb { transform: translateX(12px); background: #ffb000; color: #563b00; }
+}
+
+html[data-theme="light"] body { background: #f5f8fc !important; color: #17324f; }
+html[data-theme="light"] .bg-black { background-color: rgba(255,255,255,.92) !important; }
+html[data-theme="light"] [class*="bg-[#080c18]"], html[data-theme="light"] [class*="bg-[#0d1624]"] { background-color: #ffffff !important; }
+html[data-theme="light"] .card-dark { background-color: #ffffff !important; border-color: rgba(18,91,145,.14) !important; box-shadow: 0 16px 45px rgba(19,53,88,.08); }
+html[data-theme="light"] [class*="text-white"] { color: #17324f !important; }
+html[data-theme="light"] [class*="text-[#c0d8f0]"], html[data-theme="light"] [class*="text-[#8ab4d4"]] { color: #486782 !important; }
+html[data-theme="light"] [class*="text-[#4a6a90]"], html[data-theme="light"] [class*="text-white/60"], html[data-theme="light"] [class*="text-white/40"] { color: #64809b !important; }
+html[data-theme="light"] [class*="border-white"] { border-color: rgba(18,91,145,.13) !important; }
+html[data-theme="light"] .input-dark { color: #17324f; background: #f8fbff; border-color: rgba(18,91,145,.2); }
+html[data-theme="light"] .input-dark::placeholder { color: #8aa0b5; }
+html[data-theme="light"] header, html[data-theme="light"] footer { border-color: rgba(18,91,145,.12) !important; }
+html[data-theme="light"] .gradient-text { background: linear-gradient(135deg,#123b68,#0879bd 55%,#0044ff); -webkit-background-clip: text; background-clip: text; }
+html[data-theme="light"] .gradient-text-blue { background: linear-gradient(90deg,#0879bd,#0044ff); -webkit-background-clip: text; background-clip: text; }
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold text-sm text-white transition duration-200 hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50;
+    background: linear-gradient(135deg, #0044ff, #00aaff);
+    box-shadow: 0 0 30px rgba(0, 68, 255, 0.3);
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm text-[#30d0ff] border border-[#0044ff]/60 transition hover:bg-[#0044ff]/10;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm text-[#8ab4d4] border border-white/10 transition hover:text-white hover:border-white/30;
+  }
+  .card-dark { @apply rounded-2xl border border-[rgba(0,170,255,0.1)] bg-[#0d1624]; }
+  .input-dark {
+    @apply w-full rounded-xl border border-[rgba(0,170,255,0.15)] bg-[#080c18] px-4 py-3 text-sm text-[#c0d8f0] placeholder:text-[#2a4060] focus:outline-none focus:border-[#0044ff];
+  }
+  .label-dark { @apply block text-xs font-semibold text-[#4a6a90] mb-1.5; }
+  .badge { @apply inline-block px-2.5 py-0.5 rounded-full text-xs font-bold border; }
+  .badge-active { @apply bg-green-500/10 text-green-400 border-green-500/25; }
+  .badge-trial { @apply bg-purple-500/10 text-purple-400 border-purple-500/25; }
+  .badge-expired { @apply bg-red-500/10 text-red-400 border-red-500/25; }
+  .badge-suspended { @apply bg-amber-500/10 text-amber-400 border-amber-500/25; }
+  .badge-cancelled { @apply bg-slate-500/10 text-slate-400 border-slate-500/25; }
+  .badge-open { @apply bg-blue-500/10 text-blue-400 border-blue-500/25; }
+  .badge-in_progress { @apply bg-amber-500/10 text-amber-400 border-amber-500/25; }
+  .badge-resolved { @apply bg-green-500/10 text-green-400 border-green-500/25; }
+  .badge-closed { @apply bg-slate-500/10 text-slate-400 border-slate-500/25; }
+  .th { @apply text-left px-4 py-3 text-xs font-semibold text-[#2a4060] uppercase tracking-wider whitespace-nowrap; }
+  .td { @apply px-4 py-3; }
+  .gradient-text {
+    background: linear-gradient(135deg, #ffffff 0%, #60a5fa 40%, #00aaff 70%, #0044ff 100%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .gradient-text-blue {
+    background: linear-gradient(90deg, #60a5fa, #00aaff);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .article h2 { @apply text-2xl font-black text-white mt-10 mb-4; }
+  .article h3 { @apply text-xl font-bold text-white mt-8 mb-3; }
+  .article p { @apply text-[#8ab4d4] leading-8 mb-5; }
+  .article ul { @apply list-disc pl-6 mb-5 text-[#8ab4d4] leading-8; }
+  .article ol { @apply list-decimal pl-6 mb-5 text-[#8ab4d4] leading-8; }
+  .article a { @apply text-[#30d0ff] underline; }
+  .article img { @apply rounded-2xl my-6 max-w-full; }
+  .article strong { @apply text-white; }
+  .article blockquote { @apply border-l-4 border-[#0044ff] pl-5 italic text-[#8ab4d4] my-6; }
+}

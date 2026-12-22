@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /credentials/
+Disallow: /cron/
+Sitemap: /sitemap.xml
