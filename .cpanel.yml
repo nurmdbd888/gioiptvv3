@@ -10,7 +10,11 @@ deployment:
     - /bin/cp -R public $DEPLOYPATH
     - /bin/cp -R resources $DEPLOYPATH
     - /bin/cp -R routes $DEPLOYPATH
+    - /bin/cp -R storage $DEPLOYPATH
+    - /bin/cp -R deploy $DEPLOYPATH
+    - /usr/bin/unzip -oq $DEPLOYPATH/deploy/vendor.zip -d $DEPLOYPATH
     - /bin/cp artisan $DEPLOYPATH
     - /bin/cp composer.json $DEPLOYPATH
     - /bin/cp composer.lock $DEPLOYPATH
     - /bin/cp .env.example $DEPLOYPATH
+    - if [ -x /usr/local/bin/php ]; then /usr/local/bin/php $DEPLOYPATH/deploy/cpanel-bootstrap.php $DEPLOYPATH; elif [ -x /usr/bin/php ]; then /usr/bin/php $DEPLOYPATH/deploy/cpanel-bootstrap.php $DEPLOYPATH; elif [ -x /opt/cpanel/ea-php84/root/usr/bin/php ]; then /opt/cpanel/ea-php84/root/usr/bin/php $DEPLOYPATH/deploy/cpanel-bootstrap.php $DEPLOYPATH; elif [ -x /opt/cpanel/ea-php83/root/usr/bin/php ]; then /opt/cpanel/ea-php83/root/usr/bin/php $DEPLOYPATH/deploy/cpanel-bootstrap.php $DEPLOYPATH; else echo "PHP CLI not found; configure .env manually"; fi
