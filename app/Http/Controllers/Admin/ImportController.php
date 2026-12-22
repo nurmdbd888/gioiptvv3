@@ -39,7 +39,7 @@ class ImportController extends Controller
 
     public function upload(Request $request)
     {
-        $request->validate(['csv' => ['required', 'file', 'mimes:csv,txt,xml', 'max:10240']]);
+        $request->validate(['csv' => ['required', 'file', 'mimes:csv,txt,xml', 'max:102400']]);
 
         $path = $request->file('csv')->store('imports');
         [$headers, $rows] = $this->readImport(Storage::path($path), 5);
